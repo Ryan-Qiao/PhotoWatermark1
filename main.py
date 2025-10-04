@@ -17,15 +17,17 @@ def get_exif_date(image_path):
         print(f"读取EXIF失败: {image_path}, {e}")
         return None
 
-def add_watermark(image_path, text, font_size=100, color="white", position="top-left"):
-    """在图片上添加文字水印并保存到 _watermark 子目录"""
+def add_watermark(image_path, text, font_size=100, color="black", position="top-left"):
     image = Image.open(image_path)
     draw = ImageDraw.Draw(image)
 
-    # 尝试加载常用字体，失败则使用默认字体
+    # 尝试加载可调字体
     try:
-        font = ImageFont.truetype("arial.ttf", font_size)
-    except:
+        # macOS 示例字体路径，你也可以换成 Windows 或 Linux 的路径
+        font_path = "/System/Library/Fonts/Supplemental/Arial.ttf"
+        font = ImageFont.truetype(font_path, font_size)
+    except Exception as e:
+        print(f"加载字体失败，使用默认字体: {e}")
         font = ImageFont.load_default()
 
     # 计算文字尺寸
@@ -37,7 +39,6 @@ def add_watermark(image_path, text, font_size=100, color="white", position="top-
 
     img_w, img_h = image.size
 
-    # 文字位置
     positions = {
         "top-left": (10, 10),
         "top-right": (img_w - w - 10, 10),
@@ -47,10 +48,8 @@ def add_watermark(image_path, text, font_size=100, color="white", position="top-
     }
     xy = positions.get(position, (10, 10))
 
-    # 绘制文字
     draw.text(xy, text, fill=color, font=font)
 
-    # 创建 _watermark 子目录
     save_dir = os.path.join(os.path.dirname(image_path), "_watermark")
     os.makedirs(save_dir, exist_ok=True)
 
